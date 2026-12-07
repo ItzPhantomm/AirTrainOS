@@ -1,7 +1,7 @@
 [project]
-name = "airtrain"
+name = "airtrainos"
 version = "0.1.0"
-description = "Weightless continual training, living model diary, temporal knowledge base, and per-request context compiler for Claude, Gemini, and OpenAI models"
+description = "AirTrainOS: Weightless continual learning & training, living model diary, temporal knowledge base, and per-request context compiler for Claude, Gemini, and OpenAI"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.12,<3.14"
@@ -41,6 +41,7 @@ dev = [
 
 [project.scripts]
 airtrain = "airtrain.cli:app"
+airtrainos = "airtrain.cli:app"
 
 [build-system]
 requires = ["hatchling>=1.25.0"]

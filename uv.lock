@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [[package]]
-name = "airtrain"
+name = "airtrainos"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

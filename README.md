@@ -1,6 +1,6 @@
-# AirTrain
+# AirTrainOS
 
-**The Weightless Continual Training, Living Diary, and Temporal Knowledge Layer for Pre-Trained AI Models (Claude, Gemini, OpenAI, and Local Agents).**
+**AirTrainOS — The Weightless Continual Learning, Living Diary, and Temporal Knowledge Operating Layer for Pre-Trained AI Models (Claude, Gemini, OpenAI, and Local Agents).**
 
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776AB.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -68,8 +68,8 @@ Full Self-Directed Autonomy Daemon ───────────────
 ### 1. Install with `uv`
 
 ```bash
-git clone https://github.com/ItzPhantomm/AirTrain.git
-cd AirTrain
+git clone https://github.com/ItzPhantomm/AirTrainOS.git
+cd AirTrainOS
 uv sync --python 3.13
 uv run airtrain init
 uv run airtrain doctor

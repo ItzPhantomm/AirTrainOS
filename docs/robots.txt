@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://itzphantomm.github.io/AirTrain/sitemap.xml
+Sitemap: https://itzphantomm.github.io/AirTrainOS/sitemap.xml
