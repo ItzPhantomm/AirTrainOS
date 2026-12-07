@@ -68,7 +68,7 @@ Full Self-Directed Autonomy Daemon ───────────────
 ### 1. Install with `uv`
 
 ```bash
-git clone https://github.com/<owner>/AirTrain.git
+git clone https://github.com/phantom1785322-hub/AirTrain.git
 cd AirTrain
 uv sync --python 3.13
 uv run airtrain init
