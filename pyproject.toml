@@ -1,0 +1,55 @@
+[project]
+name = "airtrain"
+version = "0.1.0"
+description = "Weightless continual training, living model diary, temporal knowledge base, and per-request context compiler for Claude, Gemini, and OpenAI models"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12,<3.14"
+authors = [{ name = "AirTrain Contributors" }]
+keywords = [
+    "llm",
+    "continual-learning",
+    "agent-memory",
+    "prompt-optimization",
+    "mcp",
+    "claude",
+    "gemini",
+    "context-engineering",
+    "knowledge-graph",
+]
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "httpx>=0.28.0",
+    "mcp>=1.3.0,<2.0.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.7.0",
+    "typer>=0.15.0",
+    "rich>=13.9.0",
+    "apscheduler>=3.11.0",
+    "numpy>=2.1.0",
+    "pyyaml>=6.0.2",
+]
+
+[project.optional-dependencies]
+local-embed = ["fastembed>=0.5.0"]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.25.0",
+    "respx>=0.22.0",
+]
+
+[project.scripts]
+airtrain = "airtrain.cli:app"
+
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/airtrain"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
