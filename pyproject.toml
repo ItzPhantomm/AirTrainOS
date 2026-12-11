@@ -1,6 +1,6 @@
 [project]
 name = "airtrainos"
-version = "0.1.0"
+version = "0.2.0"
 description = "AirTrainOS: Weightless continual learning & training, living model diary, temporal knowledge base, and per-request context compiler for Claude, Gemini, and OpenAI"
 readme = "README.md"
 license = { text = "MIT" }

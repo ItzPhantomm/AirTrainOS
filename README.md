@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://itzphantomm.github.io/AirTrainOS/"><img src="https://img.shields.io/badge/Docs-AirTrainOS%20Landing-09090B?style=flat-square&labelColor=000000&color=FAFAFA" alt="AirTrainOS Landing Page" /></a>
-  <a href="https://github.com/ItzPhantomm/AirTrainOS/releases/tag/v0.1.0"><img src="https://img.shields.io/badge/Release-v0.1.0-09090B?style=flat-square&labelColor=000000&color=E4E4E7" alt="Release v0.1.0" /></a>
+  <a href="https://github.com/ItzPhantomm/AirTrainOS/releases/tag/v0.2.0"><img src="https://img.shields.io/badge/Release-v0.2.0-09090B?style=flat-square&labelColor=000000&color=E4E4E7" alt="Release v0.2.0" /></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.12%20%7C%203.13-09090B?style=flat-square&labelColor=000000&color=A1A1AA" alt="Python 3.12+" /></a>
   <a href="https://modelcontextprotocol.io/"><img src="https://img.shields.io/badge/MCP-stdio%20%26%20HTTP-09090B?style=flat-square&labelColor=000000&color=FAFAFA" alt="MCP Ready" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-09090B?style=flat-square&labelColor=000000&color=71717A" alt="MIT License" /></a>
