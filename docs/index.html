@@ -4,13 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AirTrainOS — Weightless Continual Learning, Model Diary &amp; Temporal Knowledge Base for Claude &amp; Gemini</title>
-  <meta name="description" content="AirTrainOS trains and adapts pre-trained AI models like Anthropic Claude and Google Gemini without downloading weights — using behavioral policy compilation, a living model diary, temporal knowledge base updates, MCP, and a transparent API proxy." />
+  <meta name="description" content="AirTrainOS trains and adapts pre-trained AI models like Anthropic Claude and Google Gemini without downloading weights — using behavioral policy compilation, a living model diary, temporal knowledge base updates, interactive MCP setup, and a transparent API proxy." />
   <meta name="keywords" content="AirTrainOS, AirTrain, continual learning, Claude, Gemini, prompt optimization, agent memory, temporal knowledge graph, model diary, MCP server, context engineering, LLM proxy" />
   <meta property="og:title" content="AirTrainOS — Weightless Continual Learning for Claude, Gemini &amp; OpenAI" />
-  <meta property="og:description" content="Train pre-trained models without downloading weights: behavioral policy capsules, living model diary, temporal knowledge updates, and Pareto-gated self-training." />
+  <meta property="og:description" content="Train pre-trained models without downloading weights: behavioral policy capsules, living model diary, temporal knowledge updates, and interactive monochrome MCP setup." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://itzphantomm.github.io/AirTrainOS/" />
   <link rel="canonical" href="https://itzphantomm.github.io/AirTrainOS/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -24,39 +27,310 @@
   }
   </script>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #0b0f17; color: #e6ecf5; margin: 0; padding: 48px 20px; line-height: 1.6; }
-    main { max-width: 820px; margin: 0 auto; }
-    h1 { font-size: 2.3rem; margin-bottom: 8px; color: #38bdf8; }
-    a { color: #38bdf8; }
-    .btn { display: inline-block; background: #0284c7; color: #fff; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 600; margin-top: 12px; }
-    .card { background: #131926; border: 1px solid #263147; border-radius: 12px; padding: 20px; margin-top: 20px; }
-    pre { background: #070a10; padding: 14px; border-radius: 8px; overflow-x: auto; }
+    :root {
+      --bg: #000000;
+      --shell: #070709;
+      --core: #0d0d10;
+      --elevated: #141418;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-hi: rgba(255, 255, 255, 0.22);
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --dim: #71717a;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(65% 45% at 50% 0%, rgba(255, 255, 255, 0.07) 0%, transparent 70%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 48px 48px, 48px 48px;
+      mask-image: radial-gradient(ellipse 85% 75% at 50% 15%, black 35%, transparent 100%);
+    }
+    .nav-wrap {
+      position: sticky;
+      top: 14px;
+      z-index: 20;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: rgba(9, 9, 11, 0.84);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; letter-spacing: -0.02em; }
+    .mark { width: 24px; height: 24px; border-radius: 6px; background: #fafafa; color: #09090b; display: grid; place-items: center; }
+    .nav-links { display: flex; align-items: center; gap: 10px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hi);
+      background: var(--core);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: transform 150ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease);
+    }
+    .btn:hover { background: var(--elevated); border-color: rgba(255, 255, 255, 0.4); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: #fafafa; color: #09090b; border-color: #fafafa; font-weight: 600; }
+    .btn-primary:hover { background: #e4e4e7; border-color: #e4e4e7; }
+    main { position: relative; z-index: 1; max-width: 1060px; margin: 0 auto; padding: 64px 20px 96px; }
+    .eyebrow {
+      display: inline-block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      background: var(--shell);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    h1 {
+      margin: 18px 0 14px;
+      font-size: clamp(2.1rem, 4.5vw, 3.6rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.08;
+      max-width: 18ch;
+    }
+    .lead {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 62ch;
+      margin: 0 0 28px;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 44px; }
+    .bezel {
+      background: var(--shell);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 6px;
+    }
+    .bezel-core {
+      background: var(--core);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      border-radius: 11px;
+      padding: 20px;
+    }
+    .term-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .term-dots { display: flex; gap: 6px; }
+    .term-dots span { width: 9px; height: 9px; border-radius: 999px; background: #27272a; }
+    .term-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .term-tab {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11.5px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .term-tab.active {
+      background: #fafafa;
+      color: #09090b;
+      font-weight: 600;
+    }
+    pre {
+      margin: 0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: #e4e4e7;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 28px;
+    }
+    .col-7 { grid-column: span 7; }
+    .col-5 { grid-column: span 5; }
+    .col-6 { grid-column: span 6; }
+    h2 { margin: 0 0 8px; font-size: 1.05rem; letter-spacing: -0.015em; }
+    p.desc { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .mono-list {
+      margin: 14px 0 0;
+      padding: 0;
+      list-style: none;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      color: #d4d4d8;
+    }
+    .mono-list li { padding: 6px 0; border-top: 1px solid var(--border); }
+    .mono-list li:first-child { border-top: none; }
+    @media (max-width: 780px) {
+      .col-7, .col-5, .col-6 { grid-column: span 12; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <h1>AirTrainOS</h1>
-    <p><strong>Weightless Continual Learning, Living Model Diary, and Temporal Knowledge Operating Layer for Pre-Trained AI Models (Claude, Gemini, OpenAI, and Local Agents).</strong></p>
-    <a class="btn" href="https://github.com/ItzPhantomm/AirTrainOS">View AirTrainOS on GitHub</a>
+  <div class="grid-bg" aria-hidden="true"></div>
 
-    <div class="card">
-      <h2>Train Claude &amp; Gemini Without Downloading Weights</h2>
-      <ul>
-        <li><strong>Weightless Behavioral Capsules:</strong> Textual-gradient critique, shadow mutations, and Pareto anchor-regression gates with instant rollback.</li>
-        <li><strong>Living Model Diary:</strong> Persistent reflections, experiments, preferences, and open curiosities synced to SQLite FTS5 + Markdown.</li>
-        <li><strong>Temporal Knowledge Base of Updates:</strong> Tracks <code>valid_from</code>, <code>valid_until</code>, and <code>SUPERSEDES</code> edges so fresh updates replace stale facts cleanly.</li>
-        <li><strong>Universal Stack:</strong> Transparent Anthropic/Gemini/OpenAI API Proxy, FastMCP server, Autonomy Daemon, CLI, and Web Studio.</li>
-      </ul>
+  <div class="nav-wrap">
+    <nav class="nav">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 2L14.5 13.5H1.5L8 2Z" fill="currentColor"/></svg>
+        </span>
+        <span>AirTrainOS</span>
+      </div>
+      <div class="nav-links">
+        <a class="btn" href="https://github.com/ItzPhantomm/AirTrainOS/releases/tag/v0.1.0">v0.1.0</a>
+        <a class="btn btn-primary" href="https://github.com/ItzPhantomm/AirTrainOS">GitHub</a>
+      </div>
+    </nav>
+  </div>
+
+  <main>
+    <span class="eyebrow">WEIGHTLESS CONTINUAL LEARNING · CLAUDE · GEMINI · OPENAI</span>
+    <h1>Train pre-trained models without downloading weights.</h1>
+    <p class="lead">
+      AirTrainOS gives closed and open models persistent continual learning through versioned behavioral capsules, a free-form living model diary, temporal knowledge base supersession, and Pareto-gated self-training—wired into your harnesses in one command.
+    </p>
+
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="https://github.com/ItzPhantomm/AirTrainOS">Explore AirTrainOS on GitHub</a>
+      <a class="btn" href="https://github.com/ItzPhantomm/AirTrainOS#interactive-terminal-setup-mcp-auto-connect">Interactive Setup Docs</a>
     </div>
 
-    <div class="card">
-      <h2>Quickstart</h2>
-      <pre>git clone https://github.com/ItzPhantomm/AirTrainOS.git
-cd AirTrainOS
-uv sync --python 3.13
-uv run airtrain init
-uv run airtrain serve</pre>
+    <div class="bezel">
+      <div class="bezel-core">
+        <div class="term-head">
+          <div class="term-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="term-tabs">
+            <button class="term-tab active" onclick="showTerm('setup', this)">airtrain setup</button>
+            <button class="term-tab" onclick="showTerm('serve', this)">airtrain serve</button>
+            <button class="term-tab" onclick="showTerm('train', this)">airtrain train claude</button>
+          </div>
+        </div>
+        <pre id="termScreen"></pre>
+      </div>
+    </div>
+
+    <div class="bento">
+      <div class="bezel col-7">
+        <div class="bezel-core">
+          <h2>Weightless Behavioral Capsules &amp; Pareto Gate</h2>
+          <p class="desc">
+            Instead of touching model weights, AirTrainOS evolves per-model preambles, ranked playbook rules, and contrastive Win-vs-Trap exemplars. Every candidate mutation is evaluated against Anchor Regression Suites and token caps before promotion—with instant version rollback.
+          </p>
+        </div>
+      </div>
+
+      <div class="bezel col-5">
+        <div class="bezel-core">
+          <h2>Living Model Diary</h2>
+          <p class="desc">
+            Models write reflections, experiments, preferences, and open curiosities into SQLite FTS5 + Markdown vaults. Unresolved curiosities become background research jobs automatically.
+          </p>
+        </div>
+      </div>
+
+      <div class="bezel col-6">
+        <div class="bezel-core">
+          <h2>Temporal Knowledge Base of Updates</h2>
+          <p class="desc">
+            Every fact tracks <code>valid_from</code>, <code>valid_until</code>, and explicit <code>SUPERSEDES</code> edges so breaking library releases replace stale vector memories cleanly.
+          </p>
+        </div>
+      </div>
+
+      <div class="bezel col-6">
+        <div class="bezel-core">
+          <h2>7 Harnesses Auto-Connected via MCP</h2>
+          <ul class="mono-list">
+            <li>Antigravity · Claude Code · Gemini CLI</li>
+            <li>OpenCode · Cursor · Codex CLI · Windsurf</li>
+            <li>Transparent Proxy: Anthropic /v1/messages · Gemini /v1beta · OpenAI /v1</li>
+          </ul>
+        </div>
+      </div>
     </div>
   </main>
+
+  <script>
+    const SCREENS = {
+      setup: `$ uv run airtrain setup
+
+┌  ▲ AirTrainOS  Interactive MCP & Autonomy Setup
+│  Monochrome architecture · Weightless continual learning for pre-trained models
+│
+◆  Select AI harnesses to connect via MCP
+│  ❯ ● Antigravity (detected · ~/.gemini/antigravity-cli/mcp_config.json)
+│    ● Claude Code (detected · ~/.claude.json)
+│    ● OpenCode (detected · ~/.config/opencode/opencode.json)
+│    ● Gemini CLI (detected · ~/.gemini/settings.json)
+│    ● Codex CLI (detected · ~/.codex/config.toml)
+│
+◇  Provisioning AirTrainOS
+│  ✓  SQLite FTS5 & Vault initialized (~/.airtrain)
+│  ✓  MCP stdio handshake verified (10 tools · 158 ms)
+└  Ready. Launch Studio & Proxy: uv run airtrain serve (http://127.0.0.1:8787/ui)`,
+      serve: `$ uv run airtrain serve
+
+▲ AirTrainOS Studio & Proxy -> http://127.0.0.1:8787/ui
+INFO:     Mounted FastMCP Streamable HTTP -> /mcp-http
+INFO:     Started Autonomy Daemon (research=180m · dream=60m · train=360m)
+INFO:     Proxy Ready -> /v1/messages · /v1beta/models/* · /v1/chat/completions`,
+      train: `$ uv run airtrain train claude
+
+{
+  "model_family": "claude",
+  "promoted": true,
+  "baseline_version": 1,
+  "new_version": 2,
+  "baseline_target_score": 0.6667,
+  "candidate_target_score": 1.0,
+  "anchor_gate_passed": true,
+  "token_gate_passed": true
+}`
+    };
+
+    function showTerm(key, btn) {
+      document.getElementById("termScreen").textContent = SCREENS[key];
+      document.querySelectorAll(".term-tab").forEach((t) => t.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+    showTerm("setup", document.querySelector(".term-tab.active"));
+  </script>
 </body>
 </html>

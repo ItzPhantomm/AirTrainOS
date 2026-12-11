@@ -131,10 +131,19 @@ async def test_proxy_anthropic_and_gemini_and_internal_bypass(store: AirTrainSto
         sent_gemini = json.loads(gemini_route.calls[0].request.content)
         assert "AirTrain Compiled Policy" in sent_gemini["systemInstruction"]["parts"][0]["text"]
 
-        # 4. Studio UI & health endpoint
+        # 4. Studio UI, static assets, & health endpoint
         ui_resp = await client.get("/ui")
         assert ui_resp.status_code == 200
-        assert "AirTrain Studio" in ui_resp.text
+        assert "AirTrainOS" in ui_resp.text
+        assert "X-AirTrain-Latency-Ms" in ui_resp.headers
+
+        css_resp = await client.get("/static/styles.css")
+        assert css_resp.status_code == 200
+        assert "--bg-void" in css_resp.text
+
+        js_resp = await client.get("/static/app.js")
+        assert js_resp.status_code == 200
+        assert "loadHarnesses" in js_resp.text
 
         ov_resp = await client.get("/api/overview")
         assert ov_resp.status_code == 200

@@ -1,12 +1,10 @@
-"""Typer CLI for AirTrain."""
+"""Typer CLI for AirTrainOS."""
 
 from __future__ import annotations
 
 import asyncio
 import json
 import shutil
-import sys
-from pathlib import Path
 from typing import Optional
 
 import typer
@@ -17,14 +15,19 @@ from rich.table import Table
 from airtrain.config import AirTrainSettings
 from airtrain.daemon.scheduler import AutonomyDaemon
 from airtrain.db.store import AirTrainStore
+from airtrain.harness import connect_harness, detect_harnesses, verify_mcp_handshake
 from airtrain.mcp.server import build_mcp_server
 from airtrain.memory.diary import DiaryService
 from airtrain.memory.knowledge import KnowledgeService
 from airtrain.trainer.evaluator import EvalHarness
 from airtrain.trainer.optimizer import WeightlessOptimizer
+from airtrain.tui import run_interactive_setup
 from airtrain.web.app import create_app
 
-app = typer.Typer(name="airtrain", help="Weightless continual training & living memory for Claude, Gemini, and OpenAI.")
+app = typer.Typer(
+    name="airtrain",
+    help="AirTrainOS: Weightless continual learning, living diary & temporal KB for Claude, Gemini, and OpenAI.",
+)
 diary_app = typer.Typer(help="Manage the model's living diary.")
 kb_app = typer.Typer(help="Manage the temporal knowledge base of updates.")
 watch_app = typer.Typer(help="Manage autonomous research watchlists.")
@@ -46,9 +49,30 @@ def _store() -> AirTrainStore:
 def init() -> None:
     """Initialize ~/.airtrain database, Markdown vault, and starter model capsules."""
     st = _store()
-    console.print(f"[green]Initialized AirTrain at[/green] {st.settings.home_dir}")
+    console.print(f"[bold white]Initialized AirTrainOS at[/bold white] {st.settings.home_dir}")
     console.print(f"Database: {st.settings.db_path}")
     console.print(f"Vault:    {st.settings.vault_dir}")
+
+
+@app.command()
+def setup(
+    harnesses: Optional[str] = typer.Option(None, help="Comma-separated harness IDs (e.g. antigravity,claude,opencode)"),
+    transport: Optional[str] = typer.Option(None, help="MCP transport: stdio | http"),
+    autonomy: Optional[str] = typer.Option(None, help="Autonomy mode: full | guided | off"),
+    yes: bool = typer.Option(False, "--yes", "-y", help="Accept detected defaults without interactive prompts"),
+    dry_run: bool = typer.Option(False, help="Preview without modifying harness config files"),
+    json_output: bool = typer.Option(False, "--json", help="Emit structured JSON output"),
+) -> None:
+    """Launch the monochrome interactive setup wizard and connect harnesses via MCP."""
+    harness_list = [h.strip() for h in harnesses.split(",") if h.strip()] if harnesses else None
+    run_interactive_setup(
+        harnesses_override=harness_list,
+        transport_override=transport,
+        autonomy_override=autonomy,
+        yes=yes,
+        json_output=json_output,
+        dry_run=dry_run,
+    )
 
 
 @app.command()
@@ -57,64 +81,69 @@ def serve(
     port: int = typer.Option(8787, help="Bind port"),
     no_daemon: bool = typer.Option(False, help="Disable background autonomy scheduler"),
 ) -> None:
-    """Start the AirTrain Proxy, Web Studio (/ui), MCP HTTP (/mcp-http), and Autonomy Daemon."""
+    """Start the AirTrainOS Proxy, Web Studio (/ui), MCP HTTP (/mcp-http), and Autonomy Daemon."""
     settings = AirTrainSettings(proxy_host=host, proxy_port=port)
     st = AirTrainStore(settings)
     fastapi_app = create_app(st, enable_daemon=not no_daemon)
-    console.print(f"[bold cyan]AirTrain Studio & Proxy[/bold cyan] -> http://{host}:{port}/ui")
+    console.print(f"[bold white]▲ AirTrainOS Studio & Proxy[/bold white] -> http://{host}:{port}/ui")
     uvicorn.run(fastapi_app, host=host, port=port, log_level="info")
 
 
 @app.command()
 def mcp() -> None:
-    """Run the AirTrain stdio MCP server (for Antigravity, Claude Code, OpenCode, Cursor)."""
+    """Run the AirTrainOS stdio MCP server (for Antigravity, Claude Code, OpenCode, Cursor, Codex)."""
     server = build_mcp_server(_store())
     server.run(transport="stdio")
 
 
 @app.command()
 def connect(
-    target: str = typer.Option("all", help="antigravity | claude | opencode | all"),
-    apply: bool = typer.Option(False, help="Write MCP entry into local config files (otherwise prints snippets)"),
+    target: str = typer.Option("detected", help="detected | all | comma-separated IDs (antigravity,claude,opencode,gemini,cursor,codex,windsurf)"),
+    transport: str = typer.Option("stdio", help="stdio | http"),
+    apply: bool = typer.Option(False, help="Write MCP entry into target harness configs (otherwise previews)"),
+    verify: bool = typer.Option(True, help="Verify live MCP stdio handshake"),
+    json_output: bool = typer.Option(False, "--json", help="Emit structured JSON output"),
 ) -> None:
-    """Show or register AirTrain MCP & proxy integration for local AI harnesses."""
-    airtrain_bin = shutil.which("airtrain") or f"{sys.executable} -m airtrain"
-    entry = {"command": airtrain_bin, "args": ["mcp"]} if shutil.which("airtrain") else {
-        "command": sys.executable,
-        "args": ["-m", "airtrain", "mcp"],
-    }
-    console.print("[bold]MCP Server Entry:[/bold]")
-    console.print_json(json.dumps({"airtrain": entry}, indent=2))
-    console.print("\n[bold]Transparent Proxy Environment Exports:[/bold]")
-    console.print("  export ANTHROPIC_BASE_URL=http://127.0.0.1:8787")
-    console.print("  export GOOGLE_GEMINI_BASE_URL=http://127.0.0.1:8787")
-    console.print("  export OPENAI_BASE_URL=http://127.0.0.1:8787/v1")
+    """Detect installed AI harnesses and automatically wire AirTrainOS MCP configs."""
+    all_harnesses = detect_harnesses()
+    if target == "all":
+        ids = [h.id for h in all_harnesses]
+    elif target == "detected":
+        ids = [h.id for h in all_harnesses if h.detected] or ["antigravity", "claude"]
+    else:
+        ids = [t.strip() for t in target.split(",") if t.strip()]
 
-    if not apply:
-        console.print("\n[dim]Pass --apply to register the MCP entry into detected harness configs.[/dim]")
+    results = [
+        connect_harness(hid, transport=transport, dry_run=not apply)  # type: ignore[arg-type]
+        for hid in ids
+    ]
+    handshake = asyncio.run(verify_mcp_handshake()) if verify else None
+
+    payload = {
+        "applied": apply,
+        "transport": transport,
+        "harnesses": results,
+        "mcp_handshake": handshake,
+        "proxy_env": {
+            "ANTHROPIC_BASE_URL": "http://127.0.0.1:8787",
+            "GOOGLE_GEMINI_BASE_URL": "http://127.0.0.1:8787",
+            "OPENAI_BASE_URL": "http://127.0.0.1:8787/v1",
+        },
+    }
+    if json_output:
+        print(json.dumps(payload, indent=2))
         return
 
-    targets: list[Path] = []
-    if target in ("antigravity", "all"):
-        p = Path("~/.gemini/antigravity-cli/mcp_config.json").expanduser()
-        if p.parent.exists():
-            targets.append(p)
-    if target in ("claude", "all"):
-        p = Path("~/.claude.json").expanduser()
-        if p.exists():
-            targets.append(p)
-
-    for path in targets:
-        data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-        backup = path.with_suffix(".json.bak")
-        if path.exists():
-            backup.write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
-        if "mcpServers" in data or path.name == ".claude.json":
-            data.setdefault("mcpServers", {})["airtrain"] = entry
+    for r in results:
+        tag = "[white]✓ connected[/white]" if apply else "[dim]preview[/dim]"
+        console.print(f"{tag}  [bold]{r['name']}[/bold] ({r['format']}) -> {r['config_path']}")
+    if handshake:
+        if handshake.get("ok"):
+            console.print(f"[white]✓ MCP handshake verified[/white] ({handshake['tool_count']} tools, {handshake['latency_ms']} ms)")
         else:
-            data["airtrain"] = entry
-        path.write_text(json.dumps(data, indent=2), encoding="utf-8")
-        console.print(f"[green]Updated[/green] {path} (backup at {backup})")
+            console.print(f"[dim]! MCP handshake failed: {handshake.get('error')}[/dim]")
+    if not apply:
+        console.print("\n[dim]Pass --apply (or run `airtrain setup`) to write configs with automatic .bak backups.[/dim]")
 
 
 @app.command()
@@ -148,7 +177,7 @@ def rollback(
 ) -> None:
     """Roll back a model family's active policy capsule to a prior snapshot."""
     res = _store().rollback_capsule(model_family, version)
-    console.print(f"[green]Rolled back {model_family} to v{res['version']}[/green]")
+    console.print(f"[white]✓ Rolled back {model_family} to v{res['version']}[/white]")
 
 
 @diary_app.command("write")
@@ -171,7 +200,7 @@ def diary_list(curiosities: bool = typer.Option(False, help="Only open curiositi
     """List recent diary entries."""
     items = DiaryService(_store()).list_entries(only_open_curiosities=curiosities, limit=20)
     for it in items:
-        console.print(f"[cyan]#{it['id']} [{it['entry_type']}][/cyan] {it['title']} — {it['content'][:120]}")
+        console.print(f"[white]#{it['id']} [{it['entry_type']}][/white] {it['title']} — {it['content'][:120]}")
 
 
 @kb_app.command("assert")
@@ -196,14 +225,14 @@ def kb_query(query: str = typer.Argument(""), include_superseded: bool = typer.O
     """Query active (or superseded) knowledge claims."""
     items = asyncio.run(KnowledgeService(_store()).query_claims(query=query, include_superseded=include_superseded))
     for c in items:
-        console.print(f"[green]#{c['id']} [{c['status']}][/green] {c['subject']} ({c['predicate']}): {c['claim_text']}")
+        console.print(f"[white]#{c['id']} [{c['status']}][/white] {c['subject']} ({c['predicate']}): {c['claim_text']}")
 
 
 @kb_app.command("updates")
 def kb_updates(limit: int = typer.Option(15)) -> None:
     """Show the Knowledge Base Changelog."""
     for u in KnowledgeService(_store()).list_updates(limit=limit):
-        console.print(f"[yellow]{u['change_type']}[/yellow] {u['summary']} ({u['created_at']})")
+        console.print(f"[bold]{u['change_type']}[/bold] {u['summary']} ({u['created_at']})")
 
 
 @watch_app.command("add")
@@ -228,12 +257,40 @@ def daemon_run_once(job: str = typer.Option("all", help="all | research | dream 
 
 
 @app.command()
-def doctor() -> None:
-    """Verify AirTrain environment, SQLite FTS5, wander CLI, and available AI drivers."""
+def doctor(
+    json_output: bool = typer.Option(False, "--json", help="Emit JSON diagnostics"),
+    verify_mcp: bool = typer.Option(False, "--verify-mcp", help="Run live stdio MCP handshake check"),
+) -> None:
+    """Verify AirTrainOS environment, SQLite FTS5, harnesses, and available AI drivers."""
     st = _store()
-    table = Table(title="AirTrain Diagnostics")
-    table.add_column("Check")
-    table.add_column("Status")
+    harnesses = [h.to_dict() for h in detect_harnesses()]
+    handshake = asyncio.run(verify_mcp_handshake()) if verify_mcp else None
+
+    if json_output:
+        print(
+            json.dumps(
+                {
+                    "home_dir": str(st.settings.home_dir),
+                    "db_path": str(st.settings.db_path),
+                    "autonomy_mode": st.settings.autonomy_mode,
+                    "clis": {
+                        "wander": shutil.which("wander"),
+                        "claude": shutil.which("claude"),
+                        "gemini": shutil.which("gemini"),
+                        "opencode": shutil.which("opencode"),
+                    },
+                    "harnesses": harnesses,
+                    "mcp_handshake": handshake,
+                    "stats": st.stats(),
+                },
+                indent=2,
+            )
+        )
+        return
+
+    table = Table(title="▲ AirTrainOS Diagnostics", border_style="bright_black")
+    table.add_column("Check", style="bold white")
+    table.add_column("Status", style="white")
     table.add_row("Home Directory", str(st.settings.home_dir))
     table.add_row("SQLite DB", str(st.settings.db_path))
     table.add_row("wander CLI", shutil.which("wander") or "not found (HTTP fallback active)")
@@ -241,5 +298,14 @@ def doctor() -> None:
     table.add_row("gemini CLI", shutil.which("gemini") or "not found")
     table.add_row("opencode CLI", shutil.which("opencode") or "not found")
     table.add_row("Autonomy Mode", st.settings.autonomy_mode)
+    for h in harnesses:
+        if h["detected"] or h["connected"]:
+            state = f"connected ({h['transport_detected']})" if h["connected"] else "detected (not connected)"
+            table.add_row(f"Harness · {h['name']}", state)
+    if handshake:
+        table.add_row(
+            "MCP Handshake",
+            f"ok ({handshake['tool_count']} tools, {handshake['latency_ms']} ms)" if handshake.get("ok") else str(handshake.get("error")),
+        )
     console.print(table)
     console.print("Stats:", st.stats())

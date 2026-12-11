@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -49,6 +50,16 @@ class AirTrainSettings(BaseSettings):
     anthropic_api_key: str = Field(default_factory=lambda: os.environ.get("ANTHROPIC_API_KEY", ""))
     gemini_api_key: str = Field(default_factory=lambda: os.environ.get("GEMINI_API_KEY", ""))
     openai_api_key: str = Field(default_factory=lambda: os.environ.get("OPENAI_API_KEY", ""))
+
+    def model_post_init(self, __context: Any) -> None:
+        cfg_file = self.home_dir / "config.json"
+        if cfg_file.exists():
+            try:
+                data = json.loads(cfg_file.read_text(encoding="utf-8"))
+                if "AIRTRAIN_AUTONOMY_MODE" not in os.environ and data.get("autonomy_mode") in ("full", "guided", "off"):
+                    self.autonomy_mode = data["autonomy_mode"]
+            except Exception:
+                pass
 
     @property
     def db_path(self) -> Path:

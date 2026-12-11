@@ -1,0 +1,18 @@
+services:
+  airtrainos:
+    build: .
+    container_name: airtrainos
+    ports:
+      - "8787:8787"
+    environment:
+      - AIRTRAIN_HOME=/data/airtrain
+      - AIRTRAIN_AUTONOMY_MODE=full
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+    volumes:
+      - airtrain_data:/data/airtrain
+    restart: unless-stopped
+
+volumes:
+  airtrain_data:

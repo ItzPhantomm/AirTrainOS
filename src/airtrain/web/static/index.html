@@ -3,374 +3,259 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AirTrain Studio — Weightless Training &amp; Living Memory</title>
-  <style>
-    :root {
-      --bg: #0b0f17;
-      --panel: #131926;
-      --panel-2: #192132;
-      --border: #263147;
-      --text: #e6ecf5;
-      --muted: #93a1ba;
-      --accent: #38bdf8;
-      --green: #34d399;
-      --amber: #fbbf24;
-      --red: #f87171;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 16px 24px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; }
-    .badge {
-      font-size: 0.75rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--accent);
-    }
-    .badge.ok { color: var(--green); }
-    .badge.warn { color: var(--amber); }
-    .badge.err { color: var(--red); }
-    nav { display: flex; flex-wrap: wrap; gap: 8px; }
-    button {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 13px;
-      cursor: pointer;
-      font-size: 0.88rem;
-    }
-    button:hover { border-color: var(--accent); }
-    button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; font-weight: 600; }
-    button.active { background: var(--accent); color: #06121f; border-color: var(--accent); font-weight: 600; }
-    main { max-width: 1200px; margin: 0 auto; padding: 20px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px; }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .metric { font-size: 1.65rem; font-weight: 700; color: var(--accent); }
-    .muted { color: var(--muted); font-size: 0.85rem; }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    input, select, textarea {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.9rem;
-      width: 100%;
-    }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    .item {
-      border-top: 1px solid var(--border);
-      padding: 12px 0;
-    }
-    .item:first-child { border-top: none; }
-    pre {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 10px;
-      border-radius: 8px;
-      overflow-x: auto;
-      font-size: 0.82rem;
-      white-space: pre-wrap;
-    }
-    .hidden { display: none; }
-  </style>
+  <title>AirTrainOS Studio — Weightless Training &amp; Living Memory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <span>AirTrain Studio</span>
-      <span class="badge ok" id="autonomyBadge">Autonomy: Loading...</span>
-    </div>
-    <nav>
-      <button class="active" onclick="showTab('overview', this)">Scorecards &amp; Capsules</button>
-      <button onclick="showTab('diary', this)">Model Diary</button>
-      <button onclick="showTab('kb', this)">Knowledge Updates</button>
-      <button onclick="showTab('traces', this)">Proxy Traces</button>
-    </nav>
-  </header>
+  <div class="bg-grid" aria-hidden="true"></div>
 
-  <main>
-    <div class="grid" id="statsGrid"></div>
+  <div class="topbar-wrap">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <path d="M8 2L14.5 13.5H1.5L8 2Z" fill="currentColor" />
+          </svg>
+        </span>
+        <span>AirTrainOS</span>
+      </div>
 
-    <section id="tab-overview">
-      <div class="card">
-        <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
-          <div>
-            <h2 style="margin:0;">Behavioral Capsules &amp; Weightless Training</h2>
-            <div class="muted">Shadow evaluation + Pareto regression gate with instant rollback</div>
+      <nav class="nav-pills" aria-label="Workspace Sections">
+        <button class="nav-btn active" data-tab-btn="overview" onclick="showTab('overview')">Overview</button>
+        <button class="nav-btn" data-tab-btn="harnesses" onclick="showTab('harnesses')">Harnesses &amp; MCP</button>
+        <button class="nav-btn" data-tab-btn="diary" onclick="showTab('diary')">Model Diary</button>
+        <button class="nav-btn" data-tab-btn="kb" onclick="showTab('kb')">Knowledge Updates</button>
+        <button class="nav-btn" data-tab-btn="traces" onclick="showTab('traces')">Proxy Traces</button>
+      </nav>
+
+      <div class="topbar-meta">
+        <span class="status-pill"><span class="pulse-dot"></span><span id="autonomyBadge">autonomy:loading</span></span>
+        <button class="kbd-btn" onclick="toggleCmdPalette(true)">Actions <kbd>Ctrl K</kbd></button>
+      </div>
+    </header>
+  </div>
+
+  <main class="container">
+    <section class="hero-strip">
+      <div>
+        <h1 class="hero-title">Weightless Continual Learning Studio</h1>
+        <p class="hero-sub">Evolve behavioral capsules, curate temporal updates, inspect the model diary, and connect local harnesses over MCP.</p>
+      </div>
+      <div class="actions-row">
+        <button class="btn btn-primary" onclick="runTrain('claude')">Train Claude</button>
+        <button class="btn btn-primary" onclick="runTrain('gemini')">Train Gemini</button>
+        <button class="btn" onclick="runDaemon('all')">Run Autonomy Cycle</button>
+      </div>
+    </section>
+
+    <div id="actionToast" class="toast" role="status"></div>
+    <div id="statsGrid" class="bento-stats"></div>
+
+    <section data-tab-panel="overview">
+      <div class="grid-2">
+        <div class="bezel">
+          <div class="bezel-core">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Behavioral Capsules</h2>
+                <div class="section-desc">Pareto-gated symbolic parameters with immutable rollback checkpoints</div>
+              </div>
+            </div>
+            <div id="capsulesList"></div>
           </div>
-          <div class="row">
-            <button class="primary" onclick="runTrain('claude')">Train Claude</button>
-            <button class="primary" onclick="runTrain('gemini')">Train Gemini</button>
-            <button onclick="runDaemon('all')">Run Autonomy Cycle</button>
+        </div>
+
+        <div class="bezel">
+          <div class="bezel-core">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Training Run Ledger</h2>
+                <div class="section-desc">Shadow evaluation scores across target &amp; anchor suites</div>
+              </div>
+            </div>
+            <div id="runsList"></div>
           </div>
         </div>
-        <div id="actionResult" class="muted" style="margin-bottom:10px;"></div>
-        <div id="capsulesList"></div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-top:0;">Recent Training Runs</h3>
-        <div id="runsList"></div>
       </div>
     </section>
 
-    <section id="tab-diary" class="hidden">
-      <div class="card">
-        <h3 style="margin-top:0;">Write Diary Entry</h3>
-        <div class="form-grid">
-          <input id="dTitle" placeholder="Entry title" />
-          <select id="dType">
-            <option value="reflection">reflection</option>
-            <option value="curiosity">curiosity</option>
-            <option value="experiment">experiment</option>
-            <option value="preference">preference</option>
-          </select>
-          <input id="dTags" placeholder="tags (comma separated)" />
-        </div>
-        <textarea id="dContent" rows="3" placeholder="Write thoughts, open questions, or lessons..." style="margin-top:10px;"></textarea>
-        <div class="row" style="margin-top:10px;">
-          <button class="primary" onclick="createDiary()">Save to Diary</button>
-          <input id="dSearch" placeholder="Search diary..." style="max-width:280px;" oninput="loadDiary()" />
+    <section data-tab-panel="harnesses" class="hidden">
+      <div class="bezel" style="margin-bottom:14px;">
+        <div class="bezel-core">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">AI Harnesses &amp; MCP Auto-Connector</h2>
+              <div class="section-desc">Native JSON and TOML MCP wiring for detected local harnesses with automatic .bak backups</div>
+            </div>
+            <button class="btn btn-primary" onclick="verifyMcp()">Verify Live MCP Handshake</button>
+          </div>
+          <div id="harnessesGrid" class="harness-grid"></div>
+          <pre id="mcpVerifyBox" style="margin-top:14px;">Click "Verify Live MCP Handshake" to test stdio JSON-RPC initialize + tools/list.</pre>
         </div>
       </div>
-      <div class="card">
-        <h3 style="margin-top:0;">Diary Timeline</h3>
-        <div id="diaryList"></div>
+
+      <div class="bezel">
+        <div class="bezel-core">
+          <div class="section-head">
+            <h2 class="section-title">Transparent Multi-Provider Proxy Exports</h2>
+            <span class="pill">http://127.0.0.1:8787</span>
+          </div>
+          <pre>export ANTHROPIC_BASE_URL=http://127.0.0.1:8787
+export GOOGLE_GEMINI_BASE_URL=http://127.0.0.1:8787
+export OPENAI_BASE_URL=http://127.0.0.1:8787/v1</pre>
+        </div>
       </div>
     </section>
 
-    <section id="tab-kb" class="hidden">
-      <div class="card">
-        <h3 style="margin-top:0;">Assert Temporal Claim &amp; Watchlist</h3>
-        <div class="form-grid">
-          <input id="kSubject" placeholder="Subject (e.g., Next.js 16)" />
-          <input id="kPred" placeholder="Predicate (e.g., breaking_change)" value="fact" />
-          <input id="kUrl" placeholder="Source URL (optional)" />
+    <section data-tab-panel="diary" class="hidden">
+      <div class="grid-2">
+        <div class="bezel">
+          <div class="bezel-core">
+            <div class="section-head">
+              <h2 class="section-title">Model Diary Timeline</h2>
+              <input id="dSearch" placeholder="Search reflections or curiosities..." style="max-width:240px;" oninput="loadDiary()" />
+            </div>
+            <div class="filter-bar" style="margin-bottom:14px;">
+              <button class="filter-chip active" data-diary-chip onclick="setDiaryFilter('', this)">All</button>
+              <button class="filter-chip" data-diary-chip onclick="setDiaryFilter('open_curiosities', this)">Open Curiosities</button>
+              <button class="filter-chip" data-diary-chip onclick="setDiaryFilter('reflection', this)">Reflections</button>
+              <button class="filter-chip" data-diary-chip onclick="setDiaryFilter('dream', this)">Dreams</button>
+              <button class="filter-chip" data-diary-chip onclick="setDiaryFilter('training', this)">Training</button>
+            </div>
+            <div id="diaryList"></div>
+          </div>
         </div>
-        <textarea id="kClaim" rows="2" placeholder="Verified claim text..." style="margin-top:10px;"></textarea>
-        <div class="row" style="margin-top:10px;">
-          <button class="primary" onclick="createClaim()">Assert Knowledge</button>
-          <input id="wTopic" placeholder="Watchlist topic (for autonomous Wander updates)" style="max-width:320px;" />
-          <button onclick="addWatch()">Add Watchlist</button>
+
+        <div class="bezel">
+          <div class="bezel-core">
+            <div class="section-head">
+              <h2 class="section-title">New Diary Entry</h2>
+              <span class="meta-line">Synced to SQLite FTS5 &amp; Markdown Vault</span>
+            </div>
+            <div class="form-grid">
+              <input id="dTitle" placeholder="Entry title" />
+              <select id="dType">
+                <option value="reflection">reflection</option>
+                <option value="curiosity">curiosity</option>
+                <option value="experiment">experiment</option>
+                <option value="preference">preference</option>
+              </select>
+            </div>
+            <input id="dTags" placeholder="Tags (comma-separated)" style="margin-top:10px;" />
+            <textarea id="dContent" rows="5" placeholder="Record hypotheses, discoveries, or unresolved questions..." style="margin-top:10px;"></textarea>
+            <div class="actions-row" style="margin-top:12px;">
+              <button class="btn btn-primary" onclick="createDiary()">Save Entry</button>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="card">
-        <h3 style="margin-top:0;">Knowledge Base Changelog (Supersessions &amp; Updates)</h3>
-        <div id="updatesList"></div>
-      </div>
-      <div class="card">
-        <h3 style="margin-top:0;">Active Knowledge Claims</h3>
-        <input id="kSearch" placeholder="Search knowledge..." style="max-width:320px; margin-bottom:10px;" oninput="loadKB()" />
-        <div id="claimsList"></div>
       </div>
     </section>
 
-    <section id="tab-traces" class="hidden">
-      <div class="card">
-        <div class="row" style="justify-content: space-between;">
-          <h3 style="margin:0;">Intercepted Proxy &amp; MCP Traces</h3>
-          <button onclick="loadTraces()">Refresh</button>
+    <section data-tab-panel="kb" class="hidden">
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="bezel">
+          <div class="bezel-core">
+            <div class="section-head">
+              <h2 class="section-title">Assert Temporal Knowledge</h2>
+              <span class="meta-line">Auto-supersedes conflicting prior claims</span>
+            </div>
+            <div class="form-grid">
+              <input id="kSubject" placeholder="Subject (e.g., Next.js)" />
+              <input id="kPred" placeholder="Predicate (e.g., breaking_change)" value="fact" />
+              <input id="kUrl" placeholder="Source URL (optional)" />
+            </div>
+            <textarea id="kClaim" rows="3" placeholder="Verified temporal claim..." style="margin-top:10px;"></textarea>
+            <div class="actions-row" style="margin-top:10px;">
+              <button class="btn btn-primary" onclick="createClaim()">Assert Claim</button>
+            </div>
+          </div>
         </div>
-        <div id="tracesList" style="margin-top:12px;"></div>
+
+        <div class="bezel">
+          <div class="bezel-core">
+            <div class="section-head">
+              <h2 class="section-title">Autonomous Watchlists</h2>
+              <span class="meta-line">Polled via Wander &amp; Release APIs</span>
+            </div>
+            <div class="actions-row" style="margin-bottom:12px;">
+              <input id="wTopic" placeholder="Topic to monitor (e.g., Anthropic SDK)" style="flex:1;" />
+              <button class="btn btn-primary" onclick="addWatch()">Add Watch</button>
+            </div>
+            <div id="watchList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-equal">
+        <div class="bezel">
+          <div class="bezel-core">
+            <div class="section-head">
+              <h2 class="section-title">Active Claims</h2>
+              <div class="actions-row" style="align-items:center;">
+                <label class="meta-line" style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                  <input type="checkbox" id="kIncludeSuperseded" onchange="loadKB()" style="width:auto;" />
+                  Show superseded
+                </label>
+                <input id="kSearch" placeholder="Search KB..." style="max-width:180px;" oninput="loadKB()" />
+              </div>
+            </div>
+            <div id="claimsList"></div>
+          </div>
+        </div>
+
+        <div class="bezel">
+          <div class="bezel-core">
+            <div class="section-head">
+              <h2 class="section-title">Temporal Changelog</h2>
+              <span class="meta-line">SUPERSEDES &amp; update stream</span>
+            </div>
+            <div id="updatesList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section data-tab-panel="traces" class="hidden">
+      <div class="grid-2">
+        <div class="bezel">
+          <div class="bezel-core">
+            <div class="section-head">
+              <h2 class="section-title">Proxy &amp; MCP Traces</h2>
+              <button class="btn btn-sm" onclick="loadTraces()">Refresh</button>
+            </div>
+            <div id="tracesList"></div>
+          </div>
+        </div>
+
+        <div class="bezel">
+          <div class="bezel-core" id="traceDetail">
+            <div class="section-desc">Select a trace to inspect compiled context and attribution.</div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
-  <script>
-    async function api(url, opts) {
-      const res = await fetch(url, opts);
-      return await res.json();
-    }
-    function esc(s) {
-      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    }
-    function showTab(name, btn) {
-      document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
-      document.getElementById('tab-' + name).classList.remove('hidden');
-      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      if (name === 'diary') loadDiary();
-      if (name === 'kb') loadKB();
-      if (name === 'traces') loadTraces();
-    }
-    async function loadOverview() {
-      const d = await api('/api/overview');
-      const s = d.stats;
-      document.getElementById('autonomyBadge').textContent = 'Autonomy: ' + d.autonomy_mode;
-      document.getElementById('statsGrid').innerHTML = [
-        ['Active KB Claims', s.active_kb_claims],
-        ['KB Updates', s.kb_updates],
-        ['Diary Entries', s.diary_entries],
-        ['Open Curiosities', s.open_curiosities],
-        ['Playbook Rules', s.playbook_rules],
-        ['Tokens Used Today', s.budget.tokens_used]
-      ].map(([k, v]) => `<div class="card"><div class="muted">${esc(k)}</div><div class="metric">${esc(v)}</div></div>`).join('');
+  <div id="cmdModal" class="modal-backdrop" onclick="if (event.target === this) toggleCmdPalette(false)">
+    <div class="modal-box">
+      <div style="padding:10px 12px; border-bottom:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-weight:600;">Command Palette</span>
+        <kbd>ESC</kbd>
+      </div>
+      <div style="padding:6px;">
+        <div class="cmd-item" onclick="toggleCmdPalette(false); showTab('harnesses')"><span>Open Harnesses &amp; MCP Connector</span><kbd>MCP</kbd></div>
+        <div class="cmd-item" onclick="toggleCmdPalette(false); runTrain('claude')"><span>Run Weightless Training · Claude</span><kbd>TRAIN</kbd></div>
+        <div class="cmd-item" onclick="toggleCmdPalette(false); runTrain('gemini')"><span>Run Weightless Training · Gemini</span><kbd>TRAIN</kbd></div>
+        <div class="cmd-item" onclick="toggleCmdPalette(false); runDaemon('all')"><span>Trigger Autonomy Cycle (Research + Dream + Train)</span><kbd>DAEMON</kbd></div>
+        <div class="cmd-item" onclick="toggleCmdPalette(false); showTab('diary')"><span>Browse Model Diary &amp; Curiosities</span><kbd>DIARY</kbd></div>
+        <div class="cmd-item" onclick="toggleCmdPalette(false); showTab('kb')"><span>Inspect Temporal Knowledge Changelog</span><kbd>KB</kbd></div>
+      </div>
+    </div>
+  </div>
 
-      document.getElementById('capsulesList').innerHTML = d.capsules.map(c => `
-        <div class="item">
-          <div class="row" style="justify-content:space-between;">
-            <div>
-              <strong>${esc(c.model_family)} v${c.version}</strong>
-              ${c.is_active ? '<span class="badge ok">ACTIVE</span>' : `<button onclick="rollback('${esc(c.model_family)}', ${c.version})">Rollback Here</button>`}
-            </div>
-            <div class="muted">Eval: ${c.eval_score} | Anchor: ${c.anchor_score} | Avg Tokens: ${c.avg_tokens}</div>
-          </div>
-          <div class="muted" style="margin-top:4px;">${esc(c.system_preamble)}</div>
-          <ul style="margin:6px 0 0 18px;">${c.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
-        </div>
-      `).join('');
-
-      document.getElementById('runsList').innerHTML = d.training_runs.length ? d.training_runs.map(r => `
-        <div class="item">
-          <strong>${esc(r.model_family)}</strong> v${r.baseline_version} -> v${r.candidate_version}
-          <span class="badge ${r.promoted ? 'ok' : 'warn'}">${r.promoted ? 'PROMOTED' : 'KEPT BASELINE'}</span>
-          <div class="muted">Target: ${r.baseline_score} -> ${r.candidate_score} | Anchor: ${r.anchor_baseline_score} -> ${r.anchor_candidate_score}</div>
-          <div class="muted">${esc(r.critic_summary)}</div>
-        </div>
-      `).join('') : '<div class="muted">No training runs recorded yet.</div>';
-    }
-    async function loadDiary() {
-      const q = document.getElementById('dSearch').value;
-      const d = await api('/api/diary?q=' + encodeURIComponent(q));
-      document.getElementById('diaryList').innerHTML = d.entries.map(e => `
-        <div class="item">
-          <div class="row" style="justify-content:space-between;">
-            <strong>[${esc(e.entry_type)}] ${esc(e.title)}</strong>
-            <span class="muted">${esc(e.author_model)} | ${esc(e.created_at)}</span>
-          </div>
-          <div>${esc(e.content)}</div>
-          ${e.resolution_notes ? `<div class="muted" style="margin-top:4px;">Resolved: ${esc(e.resolution_notes)}</div>` : ''}
-        </div>
-      `).join('') || '<div class="muted">No diary entries yet.</div>';
-    }
-    async function loadKB() {
-      const q = document.getElementById('kSearch').value;
-      const d = await api('/api/kb?q=' + encodeURIComponent(q));
-      document.getElementById('updatesList').innerHTML = d.updates.map(u => `
-        <div class="item">
-          <span class="badge ${u.change_type === 'superseded' ? 'warn' : 'ok'}">${esc(u.change_type)}</span>
-          ${esc(u.summary)} <span class="muted">(${esc(u.created_at)})</span>
-        </div>
-      `).join('') || '<div class="muted">No KB updates yet.</div>';
-      document.getElementById('claimsList').innerHTML = d.claims.map(c => `
-        <div class="item">
-          <strong>${esc(c.subject)}</strong> <span class="badge">${esc(c.predicate)}</span>
-          <div>${esc(c.claim_text)}</div>
-          <div class="muted">Scope: ${esc(c.scope)} | Verified: ${esc(c.verified_at)} | Wins: ${c.wins}/${c.impressions}</div>
-        </div>
-      `).join('') || '<div class="muted">No matching claims.</div>';
-    }
-    async function loadTraces() {
-      const d = await api('/api/traces');
-      document.getElementById('tracesList').innerHTML = d.traces.map(t => `
-        <div class="item">
-          <div class="row" style="justify-content:space-between;">
-            <strong>#${t.id} ${esc(t.provider)} / ${esc(t.model)}</strong>
-            <div>
-              <span class="badge">${esc(t.outcome)}</span>
-              <button onclick="markOutcome(${t.id}, 'success')">Win</button>
-              <button onclick="markOutcome(${t.id}, 'failure')">Fail</button>
-            </div>
-          </div>
-          <div class="muted">${esc(t.request_summary)}</div>
-          ${t.compiled_context ? `<pre>${esc(t.compiled_context.slice(0, 600))}</pre>` : ''}
-        </div>
-      `).join('') || '<div class="muted">No traces recorded yet.</div>';
-    }
-    async function runTrain(family) {
-      document.getElementById('actionResult').textContent = 'Running weightless training for ' + family + '...';
-      const r = await api('/api/train/' + family, { method: 'POST' });
-      document.getElementById('actionResult').textContent = JSON.stringify(r);
-      loadOverview();
-    }
-    async function runDaemon(job) {
-      document.getElementById('actionResult').textContent = 'Running autonomy daemon...';
-      const r = await api('/api/daemon/run/' + job, { method: 'POST' });
-      document.getElementById('actionResult').textContent = JSON.stringify(r);
-      loadOverview();
-    }
-    async function rollback(family, ver) {
-      await api(`/api/capsules/${family}/rollback/${ver}`, { method: 'POST' });
-      loadOverview();
-    }
-    async function createDiary() {
-      await api('/api/diary', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-          title: document.getElementById('dTitle').value,
-          content: document.getElementById('dContent').value,
-          entry_type: document.getElementById('dType').value,
-          tags: document.getElementById('dTags').value.split(',').map(s => s.trim()).filter(Boolean)
-        })
-      });
-      document.getElementById('dTitle').value = '';
-      document.getElementById('dContent').value = '';
-      loadDiary();
-      loadOverview();
-    }
-    async function createClaim() {
-      await api('/api/kb', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-          subject: document.getElementById('kSubject').value,
-          predicate: document.getElementById('kPred').value,
-          claim_text: document.getElementById('kClaim').value,
-          source_url: document.getElementById('kUrl').value
-        })
-      });
-      document.getElementById('kSubject').value = '';
-      document.getElementById('kClaim').value = '';
-      loadKB();
-      loadOverview();
-    }
-    async function addWatch() {
-      const topic = document.getElementById('wTopic').value;
-      if (!topic) return;
-      await api('/api/watchlists', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ topic })
-      });
-      document.getElementById('wTopic').value = '';
-      loadOverview();
-    }
-    async function markOutcome(id, outcome) {
-      await api(`/api/traces/${id}/outcome`, {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ outcome, feedback: outcome === 'failure' ? 'Marked failure in Studio' : '' })
-      });
-      loadTraces();
-      loadOverview();
-    }
-    loadOverview();
-  </script>
+  <script src="/static/app.js"></script>
 </body>
 </html>

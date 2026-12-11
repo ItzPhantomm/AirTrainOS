@@ -1,89 +1,100 @@
-# AirTrainOS
+<p align="center">
+  <img src="assets/airtrainos-banner.svg" alt="AirTrainOS — Weightless Continual Learning, Living Model Diary, and Temporal Knowledge Engine" width="100%" />
+</p>
 
-**AirTrainOS — The Weightless Continual Learning, Living Diary, and Temporal Knowledge Operating Layer for Pre-Trained AI Models (Claude, Gemini, OpenAI, and Local Agents).**
+<p align="center">
+  <a href="https://itzphantomm.github.io/AirTrainOS/"><img src="https://img.shields.io/badge/Docs-AirTrainOS%20Landing-09090B?style=flat-square&labelColor=000000&color=FAFAFA" alt="AirTrainOS Landing Page" /></a>
+  <a href="https://github.com/ItzPhantomm/AirTrainOS/releases/tag/v0.1.0"><img src="https://img.shields.io/badge/Release-v0.1.0-09090B?style=flat-square&labelColor=000000&color=E4E4E7" alt="Release v0.1.0" /></a>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.12%20%7C%203.13-09090B?style=flat-square&labelColor=000000&color=A1A1AA" alt="Python 3.12+" /></a>
+  <a href="https://modelcontextprotocol.io/"><img src="https://img.shields.io/badge/MCP-stdio%20%26%20HTTP-09090B?style=flat-square&labelColor=000000&color=FAFAFA" alt="MCP Ready" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-09090B?style=flat-square&labelColor=000000&color=71717A" alt="MIT License" /></a>
+</p>
 
-[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776AB.svg)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![MCP Ready](https://img.shields.io/badge/MCP-stdio%20%26%20HTTP-38bdf8.svg)](https://modelcontextprotocol.io/)
-[![Local First](https://img.shields.io/badge/Storage-SQLite%20FTS5%20%2B%20Markdown-34d399.svg)](#architecture)
+**AirTrainOS** is a weightless continual learning, living model diary, and temporal knowledge operating layer for closed and open pre-trained AI models (**Anthropic Claude**, **Google Gemini**, **OpenAI**, and **local agents**).
 
-AirTrain trains and adapts **closed, pre-trained models like Anthropic Claude and Google Gemini without downloading weights or running local gradient backpropagation**. Instead of brittle one-off system prompts or static vector RAG, AirTrain compiles **versioned behavioral capsules**, maintains a **living model diary**, resolves **temporal knowledge updates**, and runs **autonomous research + Pareto-gated self-training cycles** behind a transparent multi-provider proxy and MCP server.
-
----
-
-## Why AirTrain?
-
-| Limitation of Pre-Trained Models | How AirTrain Solves It |
-|---|---|
-| **Weights cannot be downloaded or fine-tuned locally** | **Weightless Behavioral Training**: Evolves model-specific policy capsules (system strategies, ranked playbook rules, contrastive *"Win vs. Trap"* exemplars) via textual-gradient critique and Pareto regression gates. |
-| **Static RAG returns outdated or conflicting facts** | **Temporal Knowledge Base of Updates**: Tracks `valid_from`, `valid_until`, `freshness_ttl_days`, and explicit `SUPERSEDES` edges so newer docs/releases cleanly replace stale knowledge and emit a live changelog. |
-| **Agents suffer from session amnesia & zero autonomy** | **Living Model Diary**: Models freely record reflections, experiments, user preferences, and open `curiosity` questions (mirrored to human-readable Markdown under `~/.airtrain/vault/diary/`). |
-| **Self-editing prompts can silently break old skills** | **Pareto Regression Gate & Instant Rollback**: Candidate mutations are evaluated against both failing traces and a stratified **Anchor Regression Suite** within strict token budgets before auto-promotion, with `airtrain rollback` checkpoints. |
-| **Hard to wire into existing tools** | **Universal Stack**: Works simultaneously as a **Transparent API Proxy** (Anthropic, Gemini, OpenAI), an **MCP Server** (`stdio` + Streamable HTTP), a **CLI**, and a **Web Studio UI**. |
+Instead of downloading multi-gigabyte model weights or relying on brittle static prompts, AirTrainOS continuously adapts model behavior by compiling **versioned behavioral capsules**, recording cross-session reflections and open questions in a **living model diary**, resolving **temporal knowledge updates** with explicit supersession chains, and verifying improvements through a **Pareto regression gate**.
 
 ---
 
-## Architecture
+## Interactive Terminal Setup (MCP Auto-Connect)
 
-```text
-Antigravity / Claude Code / OpenCode ──(MCP: stdio or /mcp-http)──┐
-Any SDK (Anthropic / Gemini / OpenAI) ──(Transparent Proxy :8787)─┼─► Per-Request Context Compiler (<25ms)
-                                                                  │     ├─ FTS5 BM25 + Vector + Utility + Freshness
-                                                                  │     └─ Model-Native Packing (XML for Claude, MD for Gemini)
-                                                                  ▼
-                                                     Upstream Model API + Async Trace Logger
-                                                                  ▲
-Full Self-Directed Autonomy Daemon ───────────────────────────────┘
-  ├─ Research Watcher: Wander CLI / GitHub Releases / RSS / HTTP ──► Temporal KB Updates + Resolves Diary Curiosities
-  ├─ Dream Consolidator: Unconsolidated Traces ──► Playbook Rules + Win/Trap Exemplars + Dream Diary Log
-  └─ Weightless Optimizer: Critic + Shadow Eval ──► Pareto Gate ──► Auto-Promote Capsule (with Rollback)
-```
-
----
-
-## Key Capabilities
-
-- **Transparent Multi-Provider Proxy (`127.0.0.1:8787`)**:
-  - `POST /v1/messages` (Anthropic Messages API, full SSE streaming)
-  - `POST /v1beta/models/{model}:generateContent` & `:streamGenerateContent` (Google Gemini API)
-  - `POST /v1/chat/completions` (OpenAI-compatible / OpenCode / OpenRouter / Ollama)
-  - Built-in anti-loop isolation via `X-AirTrain-Internal: 1`.
-- **Model Context Protocol (MCP) Server**:
-  - `airtrain_recall_context` — Compile task-ready policy rules, active updates, and diary notes.
-  - `airtrain_diary_write` / `airtrain_diary_read` — Give models freedom to journal reflections, curiosities, and experiments.
-  - `airtrain_kb_assert` / `airtrain_kb_query` / `airtrain_kb_updates` — Assert verified facts with automatic supersession and changelog tracking.
-  - `airtrain_record_outcome` — Report success, failure, or user corrections to drive utility attribution.
-  - `airtrain_watchlist_add` / `airtrain_train_run` / `airtrain_status` — Manage autonomous monitoring and training runs.
-- **Full Self-Directed Autonomy Daemon**:
-  - Periodically polls watchlists and open Diary curiosities (using `wander` CLI or HTTP/GitHub Releases fallback).
-  - Runs sleep/dream consolidation over recent traces to extract preventive rules and demote noisy negative-lift rules.
-  - Runs scheduled behavioral training cycles capped by configurable daily token budgets (`max_daily_tokens`).
-- **Web Studio (`/ui`)**:
-  - Inspect model scorecards (`claude`, `gemini`, `openai`), diff capsule rules, trigger training runs, roll back versions in one click, browse the Model Diary, explore the Knowledge Base Changelog, and inspect live injected contexts.
-
----
-
-## Quickstart
-
-### 1. Install with `uv`
+Run the monochrome interactive setup wizard to auto-detect your installed AI harnesses, wire their native MCP configurations (with automatic `.bak` backups), and verify the live JSON-RPC MCP handshake:
 
 ```bash
 git clone https://github.com/ItzPhantomm/AirTrainOS.git
 cd AirTrainOS
 uv sync --python 3.13
-uv run airtrain init
-uv run airtrain doctor
+uv run airtrain setup
 ```
 
-### 2. Start Proxy + Web Studio + Autonomy Daemon
+```text
+┌  ▲ AirTrainOS  Interactive MCP & Autonomy Setup
+│  Monochrome architecture · Weightless continual learning for pre-trained models
+│
+◇  Environment scan
+│  Detected harnesses: Antigravity, Claude Code, OpenCode, Gemini CLI, Cursor, Codex CLI
+│
+◆  Select AI harnesses to connect via MCP
+│  ❯ ● Antigravity (detected · ~/.gemini/antigravity-cli/mcp_config.json)
+│    ● Claude Code (detected · ~/.claude.json)
+│    ● OpenCode (detected · ~/.config/opencode/opencode.json)
+│    ● Gemini CLI (detected · ~/.gemini/settings.json)
+│    ● Cursor (detected · ~/.cursor/mcp.json)
+│    ● Codex CLI (detected · ~/.codex/config.toml)
+│
+◇  Provisioning AirTrainOS
+│  ✓  SQLite FTS5 & Vault initialized (~/.airtrain)
+│  ✓  MCP stdio handshake verified (10 tools · 160 ms)
+└  Ready. Launch Studio & Proxy: uv run airtrain serve (http://127.0.0.1:8787/ui)
+```
+
+---
+
+## System Architecture
+
+<p align="center">
+  <img src="assets/airtrainos-architecture.svg" alt="AirTrainOS System Architecture" width="100%" />
+</p>
+
+| Subsystem | Role | Guarantee |
+|---|---|---|
+| **Behavioral Policy Capsules** | Model-specific preambles, ranked playbook rules, and contrastive *"Win vs. Trap"* exemplars per model family (`claude`, `gemini`, `openai`) | Shadow-evaluated before promotion; instant version rollback |
+| **Pareto Regression Gate** | Critic diagnoses failures into textual gradients; candidate capsules must improve targets without regressing Anchor benchmarks or blowing token budgets | Zero silent regressions on existing skills |
+| **Living Model Diary** | Models freely write `reflection`, `curiosity`, `experiment`, `preference`, and `dream` entries synced to SQLite `FTS5` + Markdown (`~/.airtrain/vault/diary/`) | Open curiosities become autonomous research tasks |
+| **Temporal Knowledge Base** | Claims track `valid_from`, `valid_until`, `freshness_ttl_days`, and `SUPERSEDES` graph edges + `kb_updates` changelog | Newer releases cleanly replace stale documentation |
+| **Per-Request Context Compiler** | Scores candidates in `<25ms` locally (`0.42 BM25 + 0.38 Cosine + 0.12 Freshness + 0.08 Utility`) and formats natively (`XML` for Claude, `Markdown` for Gemini) | Strict token ceiling (`max_injected_tokens`) |
+| **Full Autonomy Daemon** | Polls watchlists & open curiosities (via `wander` CLI / GitHub Releases / HTTP), consolidates unconsolidated traces, and schedules training | Protected by `X-AirTrain-Internal: 1` loop guard & `max_daily_tokens` |
+
+---
+
+## Supported AI Harnesses & Formats
+
+`airtrain setup` and `airtrain connect` natively read and write each harness's exact configuration schema (backing up existing files to `.bak` first):
+
+| Harness | Config Path | Schema Format |
+|---|---|---|
+| **Antigravity** | `~/.gemini/antigravity-cli/mcp_config.json` | JSON `mcpServers` |
+| **Claude Code** | `~/.claude.json` | JSON `mcpServers` |
+| **OpenCode** | `~/.config/opencode/opencode.json` | JSON `mcp` (`type: local \| remote`) |
+| **Gemini CLI** | `~/.gemini/settings.json` | JSON `mcpServers` |
+| **Cursor** | `~/.cursor/mcp.json` | JSON `mcpServers` |
+| **Codex CLI** | `~/.codex/config.toml` | TOML `[mcp_servers.airtrainos]` |
+| **Windsurf** | `~/.codeium/windsurf/mcp_config.json` | JSON `mcpServers` |
+
+---
+
+## Transparent Multi-Provider Proxy & Web Studio
+
+Start the unified FastAPI runtime (Proxy + Web Studio + Streamable HTTP MCP + Autonomy Daemon):
 
 ```bash
 uv run airtrain serve
-# Studio UI:  http://127.0.0.1:8787/ui
-# MCP HTTP:   http://127.0.0.1:8787/mcp-http
+# Studio UI:   http://127.0.0.1:8787/ui
+# MCP HTTP:    http://127.0.0.1:8787/mcp-http/mcp
+# Health:      http://127.0.0.1:8787/health
 ```
 
-Point any Anthropic, Gemini, or OpenAI client at the transparent proxy:
+Point any Anthropic, Google Gemini, or OpenAI client at the proxy with zero SDK changes:
 
 ```bash
 export ANTHROPIC_BASE_URL=http://127.0.0.1:8787
@@ -91,36 +102,75 @@ export GOOGLE_GEMINI_BASE_URL=http://127.0.0.1:8787
 export OPENAI_BASE_URL=http://127.0.0.1:8787/v1
 ```
 
-### 3. Connect to Antigravity, Claude Code, or OpenCode via MCP
+---
 
-```bash
-uv run airtrain connect
-# Or apply automatically (creates .bak backups):
-uv run airtrain connect --apply
-```
+## MCP Tool Surface (`10` Tools)
+
+| Tool | Purpose |
+|---|---|
+| `airtrain_recall_context` | Compile model-native behavioral rules, breaking KB updates, and diary notes for a task |
+| `airtrain_diary_write` | Record a `reflection`, `curiosity`, `experiment`, or `preference` entry |
+| `airtrain_diary_read` | Search past reflections or list unresolved curiosities |
+| `airtrain_kb_assert` | Assert a verified claim; automatically supersedes older conflicting claims |
+| `airtrain_kb_query` | Hybrid `FTS5` + vector + freshness query over active or historical claims |
+| `airtrain_kb_updates` | Read the temporal Knowledge Base changelog (`added`, `superseded`, `updated`) |
+| `airtrain_record_outcome` | Report `success`, `failure`, or `corrected` outcomes for utility attribution |
+| `airtrain_watchlist_add` | Register topics, repositories, or URLs for autonomous monitoring |
+| `airtrain_train_run` | Trigger shadow mutation + Pareto regression evaluation for a model family |
+| `airtrain_status` | Inspect active capsule versions, DB counts, and daily autonomous token budget |
 
 ---
 
 ## CLI Reference
 
 ```bash
-airtrain init                              # Initialize ~/.airtrain DB, vault, and starter capsules
-airtrain serve                             # Run Proxy + Web Studio + MCP HTTP + Autonomy Daemon
+airtrain setup                             # Interactive monochrome wizard + MCP auto-connect
+airtrain connect --apply                   # Auto-wire all detected harnesses and verify handshake
+airtrain serve                             # Launch Proxy, Web Studio (/ui), MCP HTTP, and Daemon
 airtrain mcp                               # Start stdio MCP server
-airtrain diary write "Title" "Notes..."    # Write reflection/curiosity/experiment to the Diary
-airtrain diary list --curiosities          # List unresolved model curiosities
+airtrain doctor --verify-mcp --json        # Diagnostics and live JSON-RPC MCP check
+airtrain diary write "Title" "Notes..."    # Write a reflection or curiosity
+airtrain diary list --curiosities          # Inspect unresolved questions
 airtrain kb assert "Next.js" "cookies() is async in v15+"
-airtrain kb updates                        # View temporal Knowledge Base changelog
+airtrain kb updates                        # Inspect recent supersession changelog
 airtrain watch add "MCP SDK" --query "modelcontextprotocol python sdk"
-airtrain daemon run-once --job all         # Trigger research + dream + training cycles immediately
-airtrain train claude                      # Run critic + shadow eval + Pareto promotion gate
+airtrain daemon run-once --job all         # Execute research + dream + training immediately
+airtrain train claude                      # Run critic + Pareto gate for Claude
 airtrain eval gemini                       # Benchmark active Gemini capsule
-airtrain rollback claude 1                 # Restore capsule version 1 instantly
+airtrain rollback claude 1                 # Restore capsule v1 immediately
+```
+
+*(Both `airtrain` and `airtrainos` commands are installed by `pyproject.toml`.)*
+
+---
+
+## Configuration
+
+Copy `.env.example` or set `AIRTRAIN_*` environment variables:
+
+| Variable | Default | Description |
+|---|---|---|
+| `AIRTRAIN_HOME` | `~/.airtrain` | SQLite database, Markdown vault, and config directory |
+| `AIRTRAIN_PROXY_HOST` | `127.0.0.1` | Bind address for proxy and Web Studio |
+| `AIRTRAIN_PROXY_PORT` | `8787` | Port for proxy, Web Studio, and `/mcp-http` |
+| `AIRTRAIN_AUTONOMY_MODE` | `full` | `full`, `guided`, or `off` |
+| `AIRTRAIN_MAX_DAILY_TOKENS` | `250000` | Daily autonomous critic/eval token cap |
+| `AIRTRAIN_MAX_INJECTED_TOKENS` | `1800` | Maximum compiled context injected per request |
+| `AIRTRAIN_CRITIC_PROVIDER` | `auto` | `auto`, `anthropic`, `gemini`, `openai`, `cli_claude`, `cli_gemini`, `cli_opencode`, `heuristic` |
+| `AIRTRAIN_EMBEDDING_BACKEND` | `tfidf` | `tfidf` (zero-download default), `gemini`, `openai`, or `fastembed` |
+
+---
+
+## Production Docker Deployment
+
+```bash
+docker compose up -d --build
+# Studio & Proxy exposed at http://127.0.0.1:8787/ui with persistent volume `airtrain_data`
 ```
 
 ---
 
-## Development & Tests
+## Verification & Tests
 
 ```bash
 uv sync --python 3.13 --extra dev

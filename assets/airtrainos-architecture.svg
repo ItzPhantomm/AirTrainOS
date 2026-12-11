@@ -1,0 +1,69 @@
+<svg width="1200" height="440" viewBox="0 0 1200 440" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="440" rx="14" fill="#050507" stroke="#27272A"/>
+
+  <!-- Left column: Harnesses -->
+  <rect x="36" y="42" width="290" height="356" rx="10" fill="#09090B" stroke="#27272A"/>
+  <text x="58" y="76" fill="#FAFAFA" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="600">Connected Harnesses</text>
+  <text x="58" y="98" fill="#71717A" font-family="ui-monospace, monospace" font-size="12">Auto-wired via MCP &amp; Proxy</text>
+
+  <g font-family="ui-monospace, monospace" font-size="12">
+    <rect x="58" y="122" width="246" height="36" rx="6" fill="#111114" stroke="#3F3F46"/>
+    <text x="74" y="145" fill="#E4E4E7">Antigravity · Claude Code</text>
+    <rect x="58" y="168" width="246" height="36" rx="6" fill="#111114" stroke="#3F3F46"/>
+    <text x="74" y="191" fill="#E4E4E7">OpenCode · Gemini CLI</text>
+    <rect x="58" y="214" width="246" height="36" rx="6" fill="#111114" stroke="#3F3F46"/>
+    <text x="74" y="237" fill="#E4E4E7">Cursor · Codex · Windsurf</text>
+    <rect x="58" y="276" width="246" height="96" rx="6" fill="#000000" stroke="#27272A"/>
+    <text x="74" y="302" fill="#A1A1AA">Proxy Endpoints (:8787)</text>
+    <text x="74" y="324" fill="#71717A">/v1/messages (Anthropic)</text>
+    <text x="74" y="344" fill="#71717A">/v1beta/models (Gemini)</text>
+    <text x="74" y="364" fill="#71717A">/v1/chat/completions</text>
+  </g>
+
+  <!-- Arrows Left -> Center -->
+  <path d="M326 170H400" stroke="#52525B" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <path d="M326 300H400" stroke="#FAFAFA" stroke-width="1.5"/>
+
+  <!-- Center column: Core Runtime -->
+  <rect x="400" y="42" width="380" height="356" rx="10" fill="#09090B" stroke="#52525B"/>
+  <text x="424" y="76" fill="#FAFAFA" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="600">AirTrainOS Core Engine</text>
+  <text x="424" y="98" fill="#71717A" font-family="ui-monospace, monospace" font-size="12">Local-first context compilation (&lt;25ms)</text>
+
+  <rect x="424" y="122" width="332" height="74" rx="8" fill="#111114" stroke="#3F3F46"/>
+  <text x="442" y="148" fill="#FAFAFA" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600">Per-Request Context Compiler</text>
+  <text x="442" y="170" fill="#A1A1AA" font-family="ui-monospace, monospace" font-size="11.5">BM25 + Cosine + Utility + Freshness</text>
+  <text x="442" y="186" fill="#71717A" font-family="ui-monospace, monospace" font-size="11">XML packing (Claude) · Markdown (Gemini)</text>
+
+  <rect x="424" y="212" width="332" height="82" rx="8" fill="#111114" stroke="#3F3F46"/>
+  <text x="442" y="238" fill="#FAFAFA" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600">SQLite WAL + FTS5 + Vault</text>
+  <text x="442" y="260" fill="#A1A1AA" font-family="ui-monospace, monospace" font-size="11.5">diary_entries · kb_claims · kb_updates</text>
+  <text x="442" y="278" fill="#71717A" font-family="ui-monospace, monospace" font-size="11">policy_capsules · playbook_rules · traces</text>
+
+  <rect x="424" y="310" width="332" height="64" rx="8" fill="#FAFAFA"/>
+  <text x="442" y="336" fill="#09090B" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700">Web Studio &amp; FastMCP Server</text>
+  <text x="442" y="356" fill="#3F3F46" font-family="ui-monospace, monospace" font-size="11.5">http://127.0.0.1:8787/ui · stdio &amp; /mcp-http</text>
+
+  <!-- Arrows Center -> Right -->
+  <path d="M780 158H854" stroke="#FAFAFA" stroke-width="1.5"/>
+  <path d="M780 256H854" stroke="#52525B" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+  <!-- Right column: Autonomous Continual Loop -->
+  <rect x="854" y="42" width="310" height="356" rx="10" fill="#09090B" stroke="#27272A"/>
+  <text x="876" y="76" fill="#FAFAFA" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="600">Autonomous Training Loop</text>
+  <text x="876" y="98" fill="#71717A" font-family="ui-monospace, monospace" font-size="12">Zero weight downloads required</text>
+
+  <rect x="876" y="122" width="266" height="74" rx="8" fill="#111114" stroke="#3F3F46"/>
+  <text x="892" y="147" fill="#FAFAFA" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13.5" font-weight="600">1. Autonomous Researcher</text>
+  <text x="892" y="167" fill="#A1A1AA" font-family="ui-monospace, monospace" font-size="11">Wander / GitHub Releases / HTTP</text>
+  <text x="892" y="183" fill="#71717A" font-family="ui-monospace, monospace" font-size="11">Resolves curiosities · SUPERSEDES</text>
+
+  <rect x="876" y="210" width="266" height="74" rx="8" fill="#111114" stroke="#3F3F46"/>
+  <text x="892" y="235" fill="#FAFAFA" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13.5" font-weight="600">2. Dream Consolidator</text>
+  <text x="892" y="255" fill="#A1A1AA" font-family="ui-monospace, monospace" font-size="11">Distills traces -> Playbook rules</text>
+  <text x="892" y="271" fill="#71717A" font-family="ui-monospace, monospace" font-size="11">Demotes negative-lift noise</text>
+
+  <rect x="876" y="298" width="266" height="76" rx="8" fill="#111114" stroke="#FAFAFA"/>
+  <text x="892" y="323" fill="#FAFAFA" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13.5" font-weight="600">3. Pareto Regression Gate</text>
+  <text x="892" y="343" fill="#A1A1AA" font-family="ui-monospace, monospace" font-size="11">Critic + Anchor Suite + Token Cap</text>
+  <text x="892" y="359" fill="#E4E4E7" font-family="ui-monospace, monospace" font-size="11">Auto-promotes w/ instant rollback</text>
+</svg>

@@ -1,0 +1,46 @@
+<svg width="1200" height="340" viewBox="0 0 1200 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#18181B" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="glow" cx="50%" cy="0%" r="75%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="340" rx="16" fill="#000000"/>
+  <rect width="1200" height="340" rx="16" fill="url(#grid)"/>
+  <rect width="1200" height="340" rx="16" fill="url(#glow)"/>
+  <rect x="0.5" y="0.5" width="1199" height="339" rx="15.5" stroke="#27272A"/>
+
+  <!-- Double-bezel central plate -->
+  <rect x="28" y="28" width="1144" height="284" rx="12" fill="#09090B" stroke="#27272A"/>
+
+  <!-- Brand prism icon -->
+  <rect x="72" y="84" width="52" height="52" rx="11" fill="#FAFAFA"/>
+  <path d="M98 96L112 122H84L98 96Z" fill="#09090B"/>
+
+  <!-- Title & subtitle -->
+  <text x="142" y="121" fill="#FAFAFA" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="44" font-weight="700" letter-spacing="-1.2">AirTrainOS</text>
+  <text x="72" y="176" fill="#A1A1AA" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="20" font-weight="400">Weightless Continual Learning · Living Model Diary · Temporal Knowledge Engine</text>
+  <text x="72" y="206" fill="#71717A" font-family="ui-monospace, SFMono-Regular, monospace" font-size="14">Train Claude, Gemini &amp; OpenAI models without downloading weights — MCP + Transparent Proxy + Studio</text>
+
+  <!-- Monochrome spec chips -->
+  <g font-family="ui-monospace, SFMono-Regular, monospace" font-size="12">
+    <rect x="72" y="238" width="186" height="32" rx="6" fill="#111114" stroke="#3F3F46"/>
+    <text x="90" y="258" fill="#E4E4E7">01 · Behavioral Capsules</text>
+
+    <rect x="272" y="238" width="174" height="32" rx="6" fill="#111114" stroke="#3F3F46"/>
+    <text x="290" y="258" fill="#E4E4E7">02 · Model Diary Vault</text>
+
+    <rect x="460" y="238" width="196" height="32" rx="6" fill="#111114" stroke="#3F3F46"/>
+    <text x="478" y="258" fill="#E4E4E7">03 · Temporal KB Updates</text>
+
+    <rect x="670" y="238" width="194" height="32" rx="6" fill="#111114" stroke="#3F3F46"/>
+    <text x="688" y="258" fill="#E4E4E7">04 · Pareto Self-Training</text>
+
+    <rect x="878" y="238" width="236" height="32" rx="6" fill="#FAFAFA"/>
+    <text x="896" y="258" fill="#09090B" font-weight="600">$ uv run airtrain setup</text>
+  </g>
+</svg>
